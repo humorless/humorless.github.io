@@ -9,16 +9,15 @@ My name is **Laurence Chen**. I am a software developer living in Taipei, Taiwan
 
 **Clojure and open source.** I worked with Gaiwan for five years, contributing to [plenish](https://github.com/lambdaisland/plenish), [embedkit](https://github.com/lambdaisland/embedkit) and [compass](https://github.com/GaiwanTeam/compass), and writing for the [Lambda Island blog](https://lambdaisland.com/blog). I also added cross-file jump-to-definition for Fennel to [Conjure](https://github.com/Olical/conjure/pull/704).
 
-I have written two 30-part series in English: [Fennel and Functional Programming in Neovim](https://github.com/humorless/fennel-fp-neovim) and [Datomic Essentials](https://github.com/humorless/datomic-essentials), which explains Datomic to people who know SQL.
+I have written two 30-part series, both available in English: [Fennel and Functional Programming in Neovim](https://github.com/humorless/fennel-fp-neovim) and [Datomic Essentials](https://github.com/humorless/datomic-essentials), which explains Datomic to people who know SQL.
 
 **Data platforms.** Many companies have learned to live with slow reports. I build them a modern data platform, then teach the team to run it themselves. At one company, a report went [from 27 minutes to under 10 seconds](https://replware.dev/en/#results). I also wrote [a book on the Modern Data Stack](https://mds-book.replware.dev/) in Traditional Chinese, and co-founded the Taipei dbt Meetup.
 
-**Teaching.** You can pass a programming languages course without ever building a language. In mine, students write interpreters, adding one feature at a time. I teach it as an adjunct assistant professor at National Chengchi University, using *Essentials of Programming Languages*, and my [course notes](https://github.com/humorless/eopl) are open. In spring 2027, I'll teach compilers the same way: students build one that works, then extend it chapter by chapter.
+**Teaching.** You can pass a programming languages course without ever building a language. In mine, students write interpreters, adding one feature at a time. I teach it as an adjunct assistant professor at National Chengchi University, using *Essentials of Programming Languages*, and my [course notes](https://github.com/humorless/eopl) are open, in Traditional Chinese. In spring 2027, I'll teach compilers the same way: students build one that works, then extend it chapter by chapter.
 
 ### Contact
 
-* [Github](https://github.com/humorless)
-* [Mastodon](https://g0v.social/@replware)
+* [GitHub](https://github.com/humorless)
 * [LinkedIn](https://linkedin.com/in/replware)
 
 ### Work with me
