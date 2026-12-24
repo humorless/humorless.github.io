@@ -35,7 +35,7 @@ Arne 發表過很多 Clojure 的 library ，而且他總是邊做軟體，就邊
 
 看不出來也就算了，麻煩的是，另一邊的訊號很明顯。要把 policy 挑出來，函式就要多收幾個參數，介面立刻就變得比較複雜，怎麼看都不像《[A Philosophy of Software Design](https://www.amazon.com/Philosophy-Software-Design-John-Ousterhout/dp/1732102201)》一書講的 deep module 。借用 Rich Hickey 在 [Simple Made Easy](https://www.infoq.com/presentations/Simple-Made-Easy/) 裡的區分，寫得不 easy ，我馬上就會發現；policy 混進去了 (也就是不 simple)，我卻毫無感覺。
 
-一直到我用 Claude Code 做了一個 [`/clj-refactor`](https://github.com/humorless/clj-native-agent/tree/main/skills/clj-refactor) ，用它來批改我的程式碼，它給我的建議，居然跟 Arne 昔日給的長得超像。透過 LLM，我反而比較容易判斷什麼是 policy 了。
+一直到我用 Claude Code 做了一個叫 [`/clj-refactor`](https://github.com/humorless/clj-native-agent/tree/main/skills/clj-refactor) 的 skill ，用它來批改我的程式碼，它給我的建議，居然跟 Arne 昔日給的長得超像。透過 LLM，我反而比較容易判斷什麼是 policy 了。
 
 以下是我透過 LLM 批改自己的程式碼之後，得到的心得，希望對理解 policy 有困難的人有點幫助。
 
@@ -87,13 +87,15 @@ Arne 發表過很多 Clojure 的 library ，而且他總是邊做軟體，就邊
 
 但是，不久之後，我又覺得這樣子還是不對，因為需要人介入的程度太高了。
 
+## TDD 不會提醒我
+
 policy 與 mechanism 的分離，並不會自動被 TDD 帶來。副作用沒有分開的話，測試會很難寫，寫的人很快就會發現；policy 沒有分開的話，測試反而更好寫，因為要準備的參數變少了。既然測試不會提醒我，那我就只能等到 code review 的時候才去檢查。問題是，我不能確保自己總是會去 review 。說老實話，我現在 review code 的比例只佔 AI 生成的一小部分。
 
 ## 一環扣著一環
 
 前一陣子，我對 Superpowers 做了一些研究，進去看它大概是怎麼運作的，發覺它不單純只是一堆 skill ，本質上是一個流程搭配 skill ，而且那個流程是一環扣著一環：brainstorming 做完設計，就會去叫 writing-plans 來寫計畫；計畫寫好了，再交給負責執行的 skill ；執行的過程裡，又會去載入 TDD 與 code review 。
 
-考慮 LLM 運作的方式，就會知道流程非常重要。LLM 前面輸出的 token ，會變成 context 的一部分，進而改變後面生成 token 的機率。先把設計想清楚、寫下來，後面寫出來的程式碼就會不一樣。很多人嫌 Superpowers 燒 token ，我倒覺得，多花的 token 可以換得品質，道理就在這裡，某種程度很像是把 chain of thought 放大到整個開發流程。
+考慮 LLM 運作的方式，就會知道流程非常重要。LLM 前面輸出的 token ，會變成 context 的一部分，進而改變後面生成 token 的機率。先把設計想清楚、寫下來，後面寫出來的程式碼就會不一樣。某種程度，這很像是把 chain of thought 放大到整個開發流程。
 
 可惜的是，這個流程裡，沒有任何一環會去叫 `/clj-refactor` 。
 
