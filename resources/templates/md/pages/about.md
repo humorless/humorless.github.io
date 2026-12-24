@@ -3,7 +3,7 @@
  :page-index 0
  :navbar? true}
 
-My name is **Laurence Chen**. I am a software developer living in Taipei, Taiwan. I build tools and teach ideas that help teams change software without breaking what already works.
+My name is **Laurence Chen**. I am a software developer in Taipei, Taiwan, with over 15 years of experience. I build tools and teach ideas that help teams change software without breaking what already works.
 
 **AI coding agents.** I build tools for people who work with coding agents. [skill-patch](https://github.com/humorless/skill-patch) lets you change a few sentences of a skill without forking it. I also made [jit-context](https://github.com/humorless/jit-context) and [clj-native-agent](https://github.com/humorless/clj-native-agent). To see how I think about this, start with [TDD Won't Separate Policy from Mechanism](https://humorless.github.io/posts-output/tdd-policy-mechanism).
 
