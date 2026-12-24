@@ -35,7 +35,7 @@ Arne 發表過很多 Clojure 的 library ，而且他總是邊做軟體，就邊
 
 看不出來也就算了，麻煩的是，另一邊的訊號很明顯。要把 policy 挑出來，函式就要多收幾個參數，介面立刻就變得比較複雜，怎麼看都不像《[A Philosophy of Software Design](https://www.amazon.com/Philosophy-Software-Design-John-Ousterhout/dp/1732102201)》一書講的 deep module 。借用 Rich Hickey 在 [Simple Made Easy](https://www.infoq.com/presentations/Simple-Made-Easy/) 裡的區分，寫得不 easy ，我馬上就會發現；policy 混進去了 (也就是不 simple)，我卻毫無感覺。
 
-一直到我用 Claude Code 做了一個 `/clj-refactor` ，用它來批改我的程式碼，它給我的建議，居然跟 Arne 昔日給的長得超像。透過 LLM，我反而比較容易判斷什麼是 policy 了。
+一直到我用 Claude Code 做了一個 [`/clj-refactor`](https://github.com/humorless/clj-native-agent/tree/main/skills/clj-refactor) ，用它來批改我的程式碼，它給我的建議，居然跟 Arne 昔日給的長得超像。透過 LLM，我反而比較容易判斷什麼是 policy 了。
 
 以下是我透過 LLM 批改自己的程式碼之後，得到的心得，希望對理解 policy 有困難的人有點幫助。
 
@@ -101,7 +101,7 @@ policy 與 mechanism 的分離，並不會自動被 TDD 帶來。副作用沒有
 
 那能不能把 policy 與 mechanism 的分離，直接做進 Superpowers 的流程裡呢？這樣子最省事。
 
-我做了一點 research ，發覺 Superpowers 把自己定位成通用的 workflow ，對於修改 skill 的內容，[門檻訂得非常高](https://github.com/obra/superpowers/blob/main/AGENTS.md)，要有充分的評測證據，證明改了真的比較好。我可以理解，畢竟它要照顧所有的使用者。我也發現，想要修改別人的 skill 的人不只我一個，已經有人做出了[類似的工具](https://github.com/mahede182/patch-skills)。
+我做了一點 research ，發覺 Superpowers 把自己定位成通用的 workflow ，對於修改 skill 的內容，[門檻訂得非常高](https://github.com/obra/superpowers/blob/main/AGENTS.md)，要有充分的評測證據，證明改了真的比較好。我可以理解，畢竟它要照顧所有的使用者。我也發現，想要修改 Superpowers 的人不只我一個，官方還開了[一個 issue](https://github.com/obra/superpowers/issues/2398)，把各種客製化的需求集中在一起討論，我也去留了言。
 
 試了幾個不同的想法之後，我做出了 [skill-patch](https://github.com/humorless/skill-patch) 。它不會動到 Superpowers 的檔案，而是在 skill 載入的時候，才把我寫的補丁加進去。某種程度，我就是為了要把 policy 與 mechanism 的分離做進 Superpowers ，才做出 skill-patch 的。
 
@@ -127,7 +127,11 @@ policy 與 mechanism 的分離，並不會自動被 TDD 帶來。副作用沒有
       (is (= n @calls)))))
 ```
 
-這樣子一來，誰要是把 3 寫死在 `retry` 裡，測試立刻就會失敗。至於正式環境的 3 ，就放在呼叫 `retry` 的那一層。本來 TDD 不會提醒的事，換一個寫法，它就會提醒了。
+這樣子一來，誰要是把 3 寫死在 `retry` 裡，測試立刻就會失敗。至於正式環境的 3 ，就放在呼叫 `retry` 的那一層。
+
+那到底有沒有用呢？我拿一個小的 todo app 做了[對照實驗](https://github.com/humorless/skill-patch/blob/main/trials/policy/RESULTS.md)：程式寫完之後，故意把裡頭的數量上限寫死，看測試抓不抓得到。沒有補丁的 3 次，都沒有抓到；有補丁的 3 次，都抓到了。當然，每組只跑 3 次，有補丁的那一組，規格裡還多了一張 policy 的表格，算不上嚴謹，但方向是清楚的。
+
+本來 TDD 不會提醒的事，換一個寫法，它就會提醒了。
 
 ## 工商時間
 
@@ -150,4 +154,6 @@ skill-patch 目前有兩個版本：
 
 kmet 的安裝方式不太一樣，請參考它的 [README](https://github.com/humorless/kmet-skill-patch#install) 。
 
-讀者如果也有一直很想修改的 skill ，不妨試試看。
+讀者如果也有一直很想修改的 skill ，歡迎裝來用看看。
+
+用過之後，也很歡迎給我 feedback 。無論是 skill-patch 哪裡不好用，或是你對 policy 與 mechanism 的分離有不同的看法，都可以到 [GitHub issues](https://github.com/humorless/skill-patch/issues) 留言。
