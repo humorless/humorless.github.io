@@ -156,4 +156,4 @@ The installation for kmet is a little different, so please see its [README](http
 
 If there is a skill you have always wanted to change, please give it a try.
 
-I would also love to hear your feedback. Whether something in skill-patch does not work well for you, or you see the separation of policy and mechanism differently, please leave a comment in [GitHub issues](https://github.com/humorless/skill-patch/issues).
+If something in skill-patch does not work for you, or you disagree with me about policy and mechanism, tell me in [GitHub issues](https://github.com/humorless/skill-patch/issues).
