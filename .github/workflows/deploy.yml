@@ -21,7 +21,7 @@ jobs:
 
       - name: Set up Leiningen
         run: |
-          curl -o lein https://raw.githubusercontent.com/technomancy/leiningen/stable/bin/lein
+          curl -fsSL --retry 5 --retry-all-errors -o lein https://raw.githubusercontent.com/technomancy/leiningen/stable/bin/lein
           chmod +x lein
           sudo mv lein /usr/local/bin/
           lein --version
