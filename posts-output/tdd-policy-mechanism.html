@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <title>Let over map merge: TDD Won&#39;t Separate Policy from Mechanism</title>
+    <link rel="canonical" href="https://humorless.github.io/posts-output/tdd-policy-mechanism">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="//fonts.googleapis.com/css?family=Alegreya:400italic,700italic,400,700" rel="stylesheet"
+          type="text/css">
+    <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/bootstrap/3.3.0/css/bootstrap.min.css">
+    <link href="//maxcdn.bootstrapcdn.com/font-awesome/4.2.0/css/font-awesome.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/highlight.js/9.7.0/styles/default.min.css">
+    <link href="/css/screen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+
+
+<nav class="navbar navbar-default">
+    <div class="container">
+        <div class="navbar-header">
+            <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#navbar" aria-expanded="false" aria-controls="navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+            </button>
+            <a class="navbar-brand" href="/">Let over map merge</a>
+        </div>
+        <div id="navbar" class="navbar-collapse collapse">
+            <ul class="nav navbar-nav navbar-right">
+                <li ><a href="/">Home</a></li>
+                <li
+                ><a href="/archives">Archives</a></li>
+                
+                <li
+                >
+                <a href="/pages-output/about">About</a>
+                </li>
+                
+                <li><a href="/feed.xml">RSS</a></li>
+            </ul>
+        </div><!--/.nav-collapse -->
+    </div><!--/.container-fluid -->
+</nav>
+
+
+<div class="container">
+
+
+    <div class="row">
+        <div class="col-lg-9">
+            <div id="content">
+                
+<div id="post">
+    <div class="post-header">
+    <div id="post-meta" class="row">
+        <div class="col-lg-6">December 24, 2026</div>
+        
+    </div>
+    <h2>TDD Won&#39;t Separate Policy from Mechanism</h2>
+</div>
+<div>
+    
+    <blockquote><p> There is a kind of coupling that often stays invisible, even when you have written plenty of unit tests and integration tests. </p></blockquote><p>Two or three years before generative AI appeared, I saw someone post a sharp opinion on a social platform in Taiwan:</p><blockquote><p> I don't believe TDD is really practical. TDD takes time to write tests, and which company will ever give you enough time for that? I have never met a single engineer who actually practices TDD. </p></blockquote><p>It was a radical statement. Yet among all the replies, not one person said, "Well, I do TDD every day."</p><p>I replied: "I write Clojure, and I use interactive development, so I have tested every function I write. It is true that I have not written all the tests, but I have tested every function I wrote."</p><h2 id="no&#95;time&#95;to&#95;write&#95;tests">No time to write tests</h2><p>A few years have passed, and "no time to write tests" has more or less stopped being a reason, because now it is the AI agent that writes the tests.</p><p>Recently I have been using a Clojure dialect called <a href='https://jolt-lang.net/'>Jolt-lang</a> a lot. While studying it, I found that its author, Dmitri, also uses <a href='https://github.com/obra/superpowers'>Superpowers</a>, and so do I. I think Superpowers is really good. It helps me do spec-driven development, and it also makes me stick to TDD.</p><p>Once you stick to TDD, side effects and pure functions often get decoupled naturally. Even for an AI, the easiest way to write good tests is to separate the side effects from the pure functions. So the instruction to always do TDD leads, to some degree, to a decoupled design.</p><p>I used to think that decoupling from side effects was a skill that came more easily to people who write Clojure or other FP languages. Now, if I ask an AI agent to follow TDD in some other language, it probably does a decent job too.</p><p>So what is still missing?</p><h2 id="mechanism&#95;vs&#95;policy">mechanism vs policy</h2><p>When I was working for Arne Brasseur, he would sometimes make a few edits himself during code review, and say while editing: "This part is policy. Don't put it together with mechanism." Something like this happened two or three times.</p><p>Arne has published many Clojure libraries, and he always grows libraries out of the software he is building. I could sense that writing libraries was a craft from another world, but I could not find the door. Later, he wrote <a href='https://lambdaisland.com/blog/2022-03-10-mechanism-vs-policy'>an article</a> about policy and mechanism. I read it two or three times, and I accepted his argument.</p><p>And yet, embarrassingly, although I had accepted the idea and had been taught it in person two or three times, when I wrote code myself, I sometimes just could not see where the policy was.</p><p>What made it worse was that the signal from the other side was very clear. To pull the policy out, a function has to take a few more parameters. The interface immediately gets more complicated, and it looks nothing like the deep modules described in <a href='https://www.amazon.com/Philosophy-Software-Design-John-Ousterhout/dp/1732102201'>A Philosophy of Software Design</a>. To borrow the distinction Rich Hickey makes in <a href='https://www.infoq.com/presentations/Simple-Made-Easy/'>Simple Made Easy</a>: I noticed at once when my code was not easy, but when policy got mixed in (that is, when it was not simple), I did not feel anything.</p><p>Then I used Claude Code to make a skill called <a href='https://github.com/humorless/clj-native-agent/tree/main/skills/clj-refactor'><code>/clj-refactor</code></a> and let it critique my code. Its suggestions looked surprisingly like the ones Arne used to give me, and I found it easier to tell what is policy this way. The next section is what I learned from it. I hope it helps others who have the same trouble.</p><h2 id="how&#95;to&#95;tell&#95;what&#95;is&#95;policy">How to tell what is policy</h2><p>I like to use plainer words for the two: mechanism is the <strong>objective</strong> part, and policy is the <strong>subjective</strong> part.</p><p>Here is a simplified example, a function that calls an LLM:</p><pre><code class="clojure">&#40;defn call-llm &#91;user-message&#93;
+  &#40;post &quot;/v1/messages&quot;
+        {:model &quot;model-a&quot;
+         :max&#95;tokens 1000
+         :messages &#91;{:role &quot;user&quot; :content user-message}&#93;}&#41;&#41;
+</code></pre><p>How to call the API is objective. Everyone would write it in about the same way. Which model to use, and how many tokens to allow, are subjective. Someone may want to change them next month. After separating the two, the code looks like this:</p><pre><code class="clojure">;; mechanism: only knows how to call the API
+&#40;defn call-llm &#91;{:keys &#91;model max-tokens messages&#93;}&#93;
+  &#40;post &quot;/v1/messages&quot;
+        {:model model
+         :max&#95;tokens max-tokens
+         :messages messages}&#41;&#41;
+
+;; policy: the opinions live here
+&#40;defn summarize &#91;text&#93;
+  &#40;call-llm {:model &quot;model-a&quot;
+             :max-tokens 1000
+             :messages &#91;{:role &quot;user&quot;
+                         :content &#40;str &quot;Summarize: &quot; text&#41;}&#93;}&#41;&#41;
+</code></pre><p>The interface of <code>call-llm</code> did get more complicated. However, <code>summarize</code>, one layer above, still takes only a <code>text</code>. The simple interface moved up one layer.</p><p>The word "subjective" has a drawback: it can sound like personal taste, but a tax rate is policy too, and it is nobody's taste. So when I really need to decide, I ask myself one question:</p><blockquote><p> Can I say who would want to change this, and why? </p></blockquote><p>If I can, it is policy. If I can't, I leave it alone for now.</p><p><em>A Philosophy of Software Design</em> has a very similar idea. One of its red flags is called Special-General Mixture, which means that a general-purpose mechanism also contains code that belongs to one particular use of it. When the author uses the undo feature of an editor as an example, he even uses the word policy: the policy for which actions are grouped into a single undo is decided by the user interface in the upper layer, and the undo mechanism below does not need to know about it.</p><h2 id="a&#95;skill&#95;is&#95;not&#95;enough">A skill is not enough</h2><p>After I made <code>/clj-refactor</code>, I was satisfied for a while. My idea was that if I regularly asked the AI to scan my code with this skill and decouple whatever needed decoupling, that would be pretty good. When this decoupling is not done well, it is hard to extract libraries later. The whole system can also grow in the wrong direction, and the more it grows, the harder the extraction gets.</p><p>Before long, though, I felt that this was still not right, because it needed too much human intervention.</p><h2 id="tdd&#95;won't&#95;remind&#95;me">TDD won't remind me</h2><p>The separation of policy and mechanism does not come automatically with TDD. When side effects are not separated, tests are hard to write, and whoever writes them will soon notice. When policy is not separated, tests are actually easier to write, because there are fewer parameters to prepare. Since the tests won't remind me, I can only check for it at code review. But I can't be sure I will always do the review. I now review only a small part of the code that AI generates.</p><h2 id="why&#95;the&#95;process&#95;matters">Why the process matters</h2><p>Some time ago, I did some research on Superpowers to see how it works inside. I had thought of it as a pile of skills, but it is really a process combined with skills, and each step of that process is hooked to the next. When brainstorming finishes the design, it calls writing-plans to write the plan. When the plan is ready, it is handed over to a skill that executes it. During the execution, TDD and code review are loaded in turn.</p><p>Think about how an LLM works. The tokens it has already produced become part of the context, and they change the probabilities of the tokens that come after. People complain that Superpowers burns a lot of tokens. To some degree, I think that is also why it gives better results: put plainly, it works a lot like chain of thought, scaled up to the whole development process.</p><p>Unfortunately, no step in this process calls <code>/clj-refactor</code>.</p><h2 id="building&#95;it&#95;into&#95;the&#95;process">Building it into the process</h2><p>The laziest solution would be to build the separation of policy and mechanism directly into the Superpowers process.</p><p>I did a bit of research and found that Superpowers positions itself as a general-purpose workflow. It sets <a href='https://github.com/obra/superpowers/blob/main/AGENTS.md'>a very high bar</a> for changing the content of its skills: you need solid evaluation evidence that the change is really an improvement. I can understand that, since it has to take care of all its users. I also found that I am not the only one who wants to change Superpowers. The project has even opened <a href='https://github.com/obra/superpowers/issues/2398'>an issue</a> to gather all kinds of customization requests in one place, and I left a comment there too.</p><p>After trying a few different ideas, I made <a href='https://github.com/humorless/skill-patch'>skill-patch</a>. It applies my patch at the moment a skill is loaded, and leaves the files of Superpowers alone. In a way, I made skill-patch because I wanted to build the separation of policy and mechanism into Superpowers.</p><p><img src="../img/skill-patch-flow.png" alt="How skill-patch works: the patch is applied when the skill loads" /></p><p>With the patches applied, each step of the process does a little more:</p><ul><li>At design time, first find out which decisions will change, who would change them, and why.</li><li>When writing the plan, require the mechanism to take policy as parameters.</li><li>When writing tests, deliberately avoid the production values.</li><li>At code review, check once more whether any policy has been mixed into the mechanism.</li></ul><p>I like the testing step the most. For example, if production retries 3 times, test with 2 and 5:</p><pre><code class="clojure">&#40;deftest retry-gives-up-test
+  &#40;doseq &#91;n &#91;2 5&#93;&#93;                      ; production uses 3, so avoid it
+    &#40;let &#91;calls       &#40;atom 0&#41;
+          always-fail &#40;fn &#91;&#93;
+                        &#40;swap! calls inc&#41;
+                        &#40;throw &#40;ex-info &quot;fail&quot; {}&#41;&#41;&#41;&#93;
+      &#40;is &#40;thrown? Exception &#40;retry {:max-attempts n} always-fail&#41;&#41;&#41;
+      &#40;is &#40;= n @calls&#41;&#41;&#41;&#41;&#41;
+</code></pre><p>This way, if anyone hard-codes the 3 inside <code>retry</code>, the test fails immediately. As for the 3 used in production, it belongs in the layer that calls <code>retry</code>.</p><p>To see whether it works, I ran <a href='https://github.com/humorless/skill-patch/blob/main/trials/policy/RESULTS.md'>a controlled experiment</a> with a small todo app: after the code was written, I deliberately hard-coded one of its limits to see whether the tests would catch it. Without the patches, the tests missed it in all 3 runs. With the patches, they caught it in all 3 runs. There were only 3 runs per group, and the group with the patches also had a policy table in its spec, so this is not rigorous, but I am happy with the direction.</p><p>TDD did not remind me of policy before. With tests written this way, it does.</p><h2 id="a&#95;small&#95;plug">A small plug</h2><p>There are currently two versions of skill-patch:</p><ul><li><a href='https://github.com/humorless/skill-patch'>skill-patch</a>, for Claude Code.</li><li><a href='https://github.com/humorless/kmet-skill-patch'>kmet-skill-patch</a>, for <a href='https://github.com/kmetia/kmet-agent'>kmet</a>, a coding agent written in Clojure. It installs a little differently, so see its <a href='https://github.com/humorless/kmet-skill-patch#install'>README</a>.</li></ul><p>Once installed, it has two uses.</p><p>The first is as a utility. Pick any skill you want to patch, whoever wrote it, and write a small Markdown file that adds, replaces or removes text in that skill. There is no need to fork, and you can still upgrade the original skill as usual.</p><p>The second is to use the example that comes with it: <code>policy-mechanism</code>, the one described in this article. It is not active by default. In Claude Code, you need the last of these commands to turn it on:</p><pre><code class="text">/plugin marketplace add humorless/skill-patch
+/plugin install skill-patch@skill-patch
+/skill-patch add policy-mechanism
+</code></pre><p>If there is a skill you have always wanted to change, please give it a try.</p><p>If something in skill-patch does not work for you, or you disagree with me about policy and mechanism, tell me in <a href='https://github.com/humorless/skill-patch/issues'>GitHub issues</a>.</p>
+</div>
+
+<div id="post-tags">
+    <b>Tags: </b>
+    
+    <a href="/tags-output/skills">skills</a>
+    
+    <a href="/tags-output/clojure">clojure</a>
+    
+    <a href="/tags-output/ai-agents">ai-agents</a>
+    
+    <a href="/tags-output/TDD">TDD</a>
+    
+</div>
+
+
+    <div id="prev-next">
+        
+        
+        <a class="right" href="/posts-output/agent-skill">Expert Clojure Workflows for AI Agents: Four Skills from Production Experience &raquo;</a>
+        
+    </div>
+
+    
+    <div id="disqus_thread"></div>
+    <script type="text/javascript">
+        var disqus_config = function () {
+            this.page.url = "https://humorless.github.io/posts-output/tdd-policy-mechanism";
+            this.page.identifier = "TDD Won&#39;t Separate Policy from Mechanism";
+        };
+        (function() {
+            var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
+            dsq.src = '//humorless.disqus.com/embed.js';
+            (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
+        })();
+    </script>
+    
+
+
+</div>
+
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div id="sidebar">
+                <h3>Links</h3>
+                <ul id="links">
+                    <li><a href="https://replware.dev">REPLWARE</a></li>
+                    <li><a href="https://replware.substack.com/">REPLWARE blog (Chinese)</a></li>
+                    
+                </ul>
+                
+                <div id="recent">
+                    <h3>Recent Posts</h3>
+                    <ul>
+                        
+                        <li><a href="/posts-output/tdd-policy-mechanism">TDD Won&#39;t Separate Policy from Mechanism</a></li>
+                        
+                        <li><a href="/posts-output/agent-skill">Expert Clojure Workflows for AI Agents: Four Skills from Production Experience</a></li>
+                        
+                        <li><a href="/posts-output/agent-ready-stack">Agent-Ready Stack</a></li>
+                        
+                        <li><a href="/posts-output/tutoring-class">Teaching Clojure programming class</a></li>
+                        
+                        <li><a href="/posts-output/datomic-cache">Using Datomic with disk cache and LU cache</a></li>
+                        
+                    </ul>
+                </div>
+                
+                
+                <div id="tags">
+                    <h3>Tags</h3>
+                    <ul>
+                        
+                        <li><a href="/tags-output/idiom">idiom</a></li>
+                        
+                        <li><a href="/tags-output/tips">tips</a></li>
+                        
+                        <li><a href="/tags-output/Luminus">Luminus</a></li>
+                        
+                        <li><a href="/tags-output/skills">skills</a></li>
+                        
+                        <li><a href="/tags-output/consulting">consulting</a></li>
+                        
+                        <li><a href="/tags-output/clojure">clojure</a></li>
+                        
+                        <li><a href="/tags-output/experience">experience</a></li>
+                        
+                        <li><a href="/tags-output/ansible">ansible</a></li>
+                        
+                        <li><a href="/tags-output/groupby">groupby</a></li>
+                        
+                        <li><a href="/tags-output/coding agent">coding agent</a></li>
+                        
+                        <li><a href="/tags-output/let over map merge">let over map merge</a></li>
+                        
+                        <li><a href="/tags-output/ETL">ETL</a></li>
+                        
+                        <li><a href="/tags-output/ai-agents">ai-agents</a></li>
+                        
+                        <li><a href="/tags-output/unit test">unit test</a></li>
+                        
+                        <li><a href="/tags-output/context efficiency">context efficiency</a></li>
+                        
+                        <li><a href="/tags-output/assembly">assembly</a></li>
+                        
+                        <li><a href="/tags-output/TDD">TDD</a></li>
+                        
+                        <li><a href="/tags-output/database">database</a></li>
+                        
+                        <li><a href="/tags-output/repl">repl</a></li>
+                        
+                        <li><a href="/tags-output/Excel">Excel</a></li>
+                        
+                        <li><a href="/tags-output/dependency-injection">dependency-injection</a></li>
+                        
+                        <li><a href="/tags-output/vim-fireplace">vim-fireplace</a></li>
+                        
+                        <li><a href="/tags-output/pattern">pattern</a></li>
+                        
+                        <li><a href="/tags-output/vagrant">vagrant</a></li>
+                        
+                        <li><a href="/tags-output/programming class">programming class</a></li>
+                        
+                        <li><a href="/tags-output/DevOps">DevOps</a></li>
+                        
+                        <li><a href="/tags-output/tutoring">tutoring</a></li>
+                        
+                        <li><a href="/tags-output/namespace">namespace</a></li>
+                        
+                        <li><a href="/tags-output/behavioral-change">behavioral-change</a></li>
+                        
+                        <li><a href="/tags-output/performance">performance</a></li>
+                        
+                        <li><a href="/tags-output/golang">golang</a></li>
+                        
+                        <li><a href="/tags-output/subgraph">subgraph</a></li>
+                        
+                        <li><a href="/tags-output/Datomic">Datomic</a></li>
+                        
+                    </ul>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+    <footer>Copyright &copy; 2026 Laurence Chen
+        <p style="text-align: center;">Powered by <a href="http://cryogenweb.org">Cryogen</a></p></footer>
+</div>
+<script src="//code.jquery.com/jquery-1.11.0.min.js"></script>
+<script src="//maxcdn.bootstrapcdn.com/bootstrap/3.3.0/js/bootstrap.min.js"></script>
+<script src="/js/highlight.pack.js" type="text/javascript"></script>
+<script>hljs.initHighlightingOnLoad();</script>
+<!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-135441027-1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'UA-135441027-1');
+</script>
+
+
+</body>
+</html>
