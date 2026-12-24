@@ -93,7 +93,7 @@ The separation of policy and mechanism does not come automatically with TDD. Whe
 
 Some time ago, I did some research on Superpowers to see how it works inside. I had thought of it as a pile of skills, but it is really a process combined with skills, and each step of that process is hooked to the next. When brainstorming finishes the design, it calls writing-plans to write the plan. When the plan is ready, it is handed over to a skill that executes it. During the execution, TDD and code review are loaded in turn.
 
-The tokens an LLM has already produced become part of the context, and they change the probabilities of the tokens that come after. If the design is thought through and written down first, the code that follows will be different. To some degree, this is like chain of thought, scaled up to the whole development process.
+Think about how an LLM works. The tokens it has already produced become part of the context, and they change the probabilities of the tokens that come after. People complain that Superpowers burns a lot of tokens. To some degree, I think that is also why it gives better results: put plainly, it is chain of thought, scaled up to the whole development process.
 
 Unfortunately, no step in this process calls `/clj-refactor`.
 
