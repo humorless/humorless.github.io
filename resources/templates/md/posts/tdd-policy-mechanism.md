@@ -71,7 +71,7 @@ How to call the API is objective. Everyone would write it in about the same way.
 
 The interface of `call-llm` did get more complicated. However, `summarize`, one layer above, still takes only a `text`. The simple interface moved up one layer.
 
-The word "subjective" has a drawback: it can sound like personal taste. So when I really need to decide, I ask myself one question:
+The word "subjective" has a drawback: it can sound like personal taste, but a tax rate is policy too, and it is nobody's taste. So when I really need to decide, I ask myself one question:
 
 > Can I say who would want to change this, and why?
 
@@ -93,7 +93,7 @@ The separation of policy and mechanism does not come automatically with TDD. Whe
 
 Some time ago, I did some research on Superpowers to see how it works inside. I had thought of it as a pile of skills, but it is really a process combined with skills, and each step of that process is hooked to the next. When brainstorming finishes the design, it calls writing-plans to write the plan. When the plan is ready, it is handed over to a skill that executes it. During the execution, TDD and code review are loaded in turn.
 
-Think about how an LLM works. The tokens it has already produced become part of the context, and they change the probabilities of the tokens that come after. People complain that Superpowers burns a lot of tokens. To some degree, I think that is also why it gives better results: put plainly, it is chain of thought, scaled up to the whole development process.
+Think about how an LLM works. The tokens it has already produced become part of the context, and they change the probabilities of the tokens that come after. People complain that Superpowers burns a lot of tokens. To some degree, I think that is also why it gives better results: put plainly, it works a lot like chain of thought, scaled up to the whole development process.
 
 Unfortunately, no step in this process calls `/clj-refactor`.
 
@@ -138,21 +138,19 @@ TDD did not remind me of policy before. With tests written this way, it does.
 There are currently two versions of skill-patch:
 
 - [skill-patch](https://github.com/humorless/skill-patch), for Claude Code.
-- [kmet-skill-patch](https://github.com/humorless/kmet-skill-patch), for [kmet](https://github.com/kmetia/kmet-agent), a coding agent written in Clojure.
+- [kmet-skill-patch](https://github.com/humorless/kmet-skill-patch), for [kmet](https://github.com/kmetia/kmet-agent), a coding agent written in Clojure. It installs a little differently, so see its [README](https://github.com/humorless/kmet-skill-patch#install).
 
 Once installed, it has two uses.
 
 The first is as a utility. Pick any skill you want to patch, whoever wrote it, and write a small Markdown file that adds, replaces or removes text in that skill. There is no need to fork, and you can still upgrade the original skill as usual.
 
-The second is to use the example that comes with it: `policy-mechanism`, the one described in this article. It makes Superpowers remember to separate policy from mechanism at every step. It is not active by default. In Claude Code, you need the last of these commands to turn it on:
+The second is to use the example that comes with it: `policy-mechanism`, the one described in this article. It is not active by default. In Claude Code, you need the last of these commands to turn it on:
 
 ```text
 /plugin marketplace add humorless/skill-patch
 /plugin install skill-patch@skill-patch
 /skill-patch add policy-mechanism
 ```
-
-The installation for kmet is a little different, so please see its [README](https://github.com/humorless/kmet-skill-patch#install).
 
 If there is a skill you have always wanted to change, please give it a try.
 
