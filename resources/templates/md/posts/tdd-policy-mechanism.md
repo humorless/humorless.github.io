@@ -37,7 +37,7 @@ What made it worse was that the signal from the other side was very clear. To pu
 
 Then I used Claude Code to make a skill called [`/clj-refactor`](https://github.com/humorless/clj-native-agent/tree/main/skills/clj-refactor) and let it critique my code. Its suggestions looked surprisingly like the ones Arne used to give me, and I found it easier to tell what is policy this way. The next section is what I learned from it. I hope it helps others who have the same trouble.
 
-## Subjective and objective
+## How to tell what is policy
 
 I like to use plainer words for the two: mechanism is the **objective** part, and policy is the **subjective** part.
 
@@ -89,11 +89,11 @@ Before long, though, I felt that this was still not right, because it needed too
 
 The separation of policy and mechanism does not come automatically with TDD. When side effects are not separated, tests are hard to write, and whoever writes them will soon notice. When policy is not separated, tests are actually easier to write, because there are fewer parameters to prepare. Since the tests won't remind me, I can only check for it at code review. But I can't be sure I will always do the review. I now review only a small part of the code that AI generates.
 
-## One step hooked to the next
+## Why the process matters
 
 Some time ago, I did some research on Superpowers to see how it works inside. I had thought of it as a pile of skills, but it is really a process combined with skills, and each step of that process is hooked to the next. When brainstorming finishes the design, it calls writing-plans to write the plan. When the plan is ready, it is handed over to a skill that executes it. During the execution, TDD and code review are loaded in turn.
 
-The process matters because of how an LLM works. The tokens an LLM has already produced become part of the context, and they change the probabilities of the tokens that come after. If the design is thought through and written down first, the code that follows will be different. To some degree, this is like chain of thought, scaled up to the whole development process.
+The tokens an LLM has already produced become part of the context, and they change the probabilities of the tokens that come after. If the design is thought through and written down first, the code that follows will be different. To some degree, this is like chain of thought, scaled up to the whole development process.
 
 Unfortunately, no step in this process calls `/clj-refactor`.
 
